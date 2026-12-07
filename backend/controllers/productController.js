@@ -1,5 +1,6 @@
 import { calculateProductPricing } from "../utils/pricing.js";
 import { repository } from "../utils/repository.js";
+import { getFreshRates } from "./rateController.js";
 
 const CATEGORY_LABELS = {
   "bis-hallmark": "100% BIS Hallmark",
@@ -13,7 +14,7 @@ const CATEGORY_LABELS = {
 
 export async function listProducts(req, res, next) {
   try {
-    const [products, rates] = await Promise.all([repository.getProducts(), repository.getRates()]);
+    const [products, rates] = await Promise.all([repository.getProducts(), getFreshRates()]);
     let items = products.map((product) => ({
       ...product,
       pricing: calculateProductPricing(product, rates)

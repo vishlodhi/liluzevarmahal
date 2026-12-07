@@ -46,10 +46,10 @@ const FALLBACK_STORE = {
 };
 
 const FALLBACK_RATES = {
-  gold24kPer10g: 78500,
-  gold22kPer10g: 72100,
-  gold18kPer10g: 59200,
-  silverPer10g: 960,
+  gold24kPer10g: 131010,
+  gold22kPer10g: 120100,
+  gold18kPer10g: 98260,
+  silverPer10g: 1750,
   discountPer10g: 1000
 };
 

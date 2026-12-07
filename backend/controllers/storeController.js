@@ -1,11 +1,12 @@
 import { isMongoConnected } from "../config/db.js";
 import { repository } from "../utils/repository.js";
+import { getFreshRates } from "./rateController.js";
 
 export async function getStorefrontSummary(_req, res, next) {
   try {
     const [store, rates, highlights, products, inquiries] = await Promise.all([
       repository.getStore(),
-      repository.getRates(),
+      getFreshRates(),
       repository.getHighlights(),
       repository.getProducts(),
       repository.getInquiries()

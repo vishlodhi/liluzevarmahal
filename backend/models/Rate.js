@@ -8,6 +8,8 @@ const rateSchema = new mongoose.Schema(
     gold18kPer10g: { type: Number, required: true },
     silverPer10g: { type: Number, required: true },
     discountPer10g: { type: Number, default: 1000 },
+    source: { type: String, default: "real-time-dadri-feed" },
+    autoSync: { type: Boolean, default: true },
     note: { type: String, default: "" },
     updatedAt: { type: Date, default: Date.now }
   },

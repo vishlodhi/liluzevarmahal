@@ -165,6 +165,16 @@ export default function App() {
     }
   }
 
+  async function syncRealTimeRates() {
+    const res = await apiFetch("/api/rates/sync-live", {
+      method: "POST"
+    });
+    if (res.ok) {
+      await loadAll();
+      notify("Synced real-time Dadri Gold & Silver market rates!");
+    }
+  }
+
   async function saveStore(e) {
     e.preventDefault();
     const res = await apiFetch("/api/store", {
@@ -433,9 +443,14 @@ export default function App() {
                   />
                 </div>
               </div>
-              <button type="submit" className="btn btn-gold">
-                <Save size={15} /> Publish Live Rates
-              </button>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                <button type="submit" className="btn btn-gold">
+                  <Save size={15} /> Publish Manual Rates
+                </button>
+                <button type="button" className="btn btn-dark" onClick={syncRealTimeRates}>
+                  <RefreshCw size={15} /> Sync Real-Time Dadri Rate
+                </button>
+              </div>
             </form>
           </>
         )}
