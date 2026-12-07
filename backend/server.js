@@ -6,6 +6,7 @@ import { errorHandler, notFoundHandler } from "./middleware/errorMiddleware.js";
 import { requestLogger } from "./middleware/loggerMiddleware.js";
 import authRoutes from "./routes/authRoutes.js";
 import inquiryRoutes from "./routes/inquiryRoutes.js";
+import instagramRoutes from "./routes/instagramRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import rateRoutes from "./routes/rateRoutes.js";
 import storeRoutes from "./routes/storeRoutes.js";
@@ -32,6 +33,7 @@ app.use("/api/store", storeRoutes);
 app.use("/api/rates", rateRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/inquiries", inquiryRoutes);
+app.use("/api/instagram", instagramRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

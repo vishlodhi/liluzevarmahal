@@ -65,6 +65,7 @@ export default function App() {
   const [store, setStore] = useState(FALLBACK_STORE);
   const [rates, setRates] = useState(FALLBACK_RATES);
   const [products, setProducts] = useState([]);
+  const [igFeed, setIgFeed] = useState({ connected: false, mode: "curated", posts: [] });
   const [loading, setLoading] = useState(true);
   const [dbMode, setDbMode] = useState("connecting");
 
@@ -104,9 +105,10 @@ export default function App() {
   async function loadStorefront() {
     setLoading(true);
     try {
-      const [storeRes, prodRes] = await Promise.all([
+      const [storeRes, prodRes, igRes] = await Promise.all([
         fetch(`${API_BASE}/api/store`),
-        fetch(`${API_BASE}/api/products`)
+        fetch(`${API_BASE}/api/products`),
+        fetch(`${API_BASE}/api/instagram/feed`)
       ]);
       if (!storeRes.ok || !prodRes.ok) throw new Error("API unavailable");
       const storeData = await storeRes.json();
@@ -114,6 +116,9 @@ export default function App() {
       setStore(storeData.store);
       setRates(storeData.rates);
       setProducts(prodData);
+      if (igRes.ok) {
+        setIgFeed(await igRes.json());
+      }
       setDbMode(storeData.dbMode || "live");
     } catch {
       setDbMode("offline");
@@ -816,6 +821,55 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        {/* Live Instagram Showcase (@liluzevarmahal) */}
+        {igFeed.posts?.length > 0 && (
+          <section style={{ marginBottom: 38 }}>
+            <div className="section-head">
+              <div>
+                <h2 className="section-title serif gold-gradient-text">
+                  Latest from @{store.handle} on Instagram
+                </h2>
+                <p className="section-sub">
+                  {igFeed.connected
+                    ? "● Auto-synced live from Instagram Business Graph API"
+                    : "● Ready for Meta Graph API auto-sync (connect IG Token in Admin)"}
+                </p>
+              </div>
+              <a href={store.instagramUrl} target="_blank" rel="noreferrer" className="btn btn-outline-gold">
+                <Instagram size={15} /> Follow @{store.handle}
+              </a>
+            </div>
+
+            <div className="product-grid" style={{ marginBottom: 0 }}>
+              {igFeed.posts.slice(0, 4).map((post) => (
+                <article key={post.id} className="product-card">
+                  <a href={post.permalink} target="_blank" rel="noreferrer" className="product-media">
+                    <JewelleryArt type={post.imageType || "necklace"} imageUrl={post.mediaUrl} alt={post.caption} />
+                    <div className="card-top-badges">
+                      <span className="badge-bis">@{store.handle}</span>
+                      <span className="badge-tag">{post.tag || post.mediaType}</span>
+                    </div>
+                  </a>
+                  <div className="product-body">
+                    <p className="product-desc" style={{ color: "#e4e4e7", marginBottom: 12 }}>
+                      {post.caption}
+                    </p>
+                    <a
+                      href={post.permalink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn-outline-gold"
+                      style={{ width: "100%" }}
+                    >
+                      <Instagram size={14} /> View on Instagram
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Dadri Showroom Info */}
         <section id="showroom" className="showroom-card">

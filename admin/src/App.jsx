@@ -48,6 +48,7 @@ export default function App() {
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [newProduct, setNewProduct] = useState(EMPTY_PRODUCT);
+  const [igConfig, setIgConfig] = useState({ igUserId: "", igAccessToken: "", connected: false });
 
   function notify(msg) {
     setToast(msg);
@@ -74,10 +75,11 @@ export default function App() {
   async function loadAll() {
     if (!token) return;
     try {
-      const [storeRes, prodRes, inqRes] = await Promise.all([
+      const [storeRes, prodRes, inqRes, igRes] = await Promise.all([
         apiFetch("/api/store"),
         apiFetch("/api/products"),
-        apiFetch("/api/inquiries")
+        apiFetch("/api/inquiries"),
+        apiFetch("/api/instagram/feed")
       ]);
       const storeData = await storeRes.json();
       setStore(storeData.store);
@@ -85,6 +87,10 @@ export default function App() {
       setStats(storeData.stats);
       setProducts(await prodRes.json());
       setInquiries(await inqRes.json());
+      if (igRes.ok) {
+        const igData = await igRes.json();
+        setIgConfig((prev) => ({ ...prev, connected: Boolean(igData.connected) }));
+      }
     } catch {
       // handled by apiFetch or offline state
     }
@@ -136,6 +142,22 @@ export default function App() {
     if (res.ok) {
       await loadAll();
       notify("Storefront branding & offers updated!");
+    }
+  }
+
+  async function saveInstagramSync(e) {
+    e.preventDefault();
+    const res = await apiFetch("/api/instagram/config", {
+      method: "PUT",
+      body: JSON.stringify({
+        igUserId: igConfig.igUserId,
+        igAccessToken: igConfig.igAccessToken
+      })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setIgConfig((prev) => ({ ...prev, connected: data.connected }));
+      notify(data.connected ? "Instagram Graph API Auto-Sync connected!" : "Instagram credentials cleared.");
     }
   }
 
@@ -598,62 +620,99 @@ export default function App() {
 
         {/* BRANDING */}
         {tab === "branding" && store && (
-          <form className="panel panel-gold" onSubmit={saveStore}>
-            <div className="form-grid">
-              <div className="field">
-                <label>Brand Name</label>
-                <input
-                  value={store.brandName}
-                  onChange={(e) => setStore({ ...store, brandName: e.target.value })}
-                />
+          <>
+            <form className="panel panel-gold" onSubmit={saveStore}>
+              <div className="form-grid">
+                <div className="field">
+                  <label>Brand Name</label>
+                  <input
+                    value={store.brandName}
+                    onChange={(e) => setStore({ ...store, brandName: e.target.value })}
+                  />
+                </div>
+                <div className="field">
+                  <label>Instagram Handle</label>
+                  <input
+                    value={store.handle}
+                    onChange={(e) => setStore({ ...store, handle: e.target.value })}
+                  />
+                </div>
+                <div className="field">
+                  <label>Tagline</label>
+                  <input
+                    value={store.tagline}
+                    onChange={(e) => setStore({ ...store, tagline: e.target.value })}
+                  />
+                </div>
+                <div className="field">
+                  <label>Promo Headline</label>
+                  <input
+                    value={store.promoHighlight}
+                    onChange={(e) => setStore({ ...store, promoHighlight: e.target.value })}
+                  />
+                </div>
+                <div className="field">
+                  <label>Contact Phone</label>
+                  <input
+                    value={store.phone}
+                    onChange={(e) => setStore({ ...store, phone: e.target.value })}
+                  />
+                </div>
+                <div className="field">
+                  <label>YouTube URL</label>
+                  <input
+                    value={store.youtubeUrl}
+                    onChange={(e) => setStore({ ...store, youtubeUrl: e.target.value })}
+                  />
+                </div>
               </div>
               <div className="field">
-                <label>Instagram Handle</label>
+                <label>Free Gift Banner Text</label>
                 <input
-                  value={store.handle}
-                  onChange={(e) => setStore({ ...store, handle: e.target.value })}
+                  value={store.freeGiftBanner}
+                  onChange={(e) => setStore({ ...store, freeGiftBanner: e.target.value })}
                 />
               </div>
-              <div className="field">
-                <label>Tagline</label>
-                <input
-                  value={store.tagline}
-                  onChange={(e) => setStore({ ...store, tagline: e.target.value })}
-                />
+              <button type="submit" className="btn btn-gold">
+                <Save size={15} /> Save Brand Settings
+              </button>
+            </form>
+
+            <form className="panel" onSubmit={saveInstagramSync}>
+              <h3 className="serif gold-text" style={{ marginTop: 0, fontSize: 22 }}>
+                Instagram Auto-Sync (Meta Graph API)
+              </h3>
+              <p style={{ fontSize: 13, color: "var(--muted)", marginTop: 0 }}>
+                Connect @liluzevarmahal (Business/Creator account) so new Instagram posts & reels appear automatically on
+                the website. Status:{" "}
+                <strong style={{ color: igConfig.connected ? "#4ade80" : "#fde047" }}>
+                  {igConfig.connected ? "Connected (Live Sync)" : "Curated Fallback Mode"}
+                </strong>
+              </p>
+              <div className="form-grid">
+                <div className="field">
+                  <label>Instagram Business User ID</label>
+                  <input
+                    value={igConfig.igUserId}
+                    onChange={(e) => setIgConfig({ ...igConfig, igUserId: e.target.value })}
+                    placeholder="e.g. 17841400000000000"
+                  />
+                </div>
+                <div className="field">
+                  <label>Meta Long-Lived Access Token</label>
+                  <input
+                    type="password"
+                    value={igConfig.igAccessToken}
+                    onChange={(e) => setIgConfig({ ...igConfig, igAccessToken: e.target.value })}
+                    placeholder="IGQVJ..."
+                  />
+                </div>
               </div>
-              <div className="field">
-                <label>Promo Headline</label>
-                <input
-                  value={store.promoHighlight}
-                  onChange={(e) => setStore({ ...store, promoHighlight: e.target.value })}
-                />
-              </div>
-              <div className="field">
-                <label>Contact Phone</label>
-                <input
-                  value={store.phone}
-                  onChange={(e) => setStore({ ...store, phone: e.target.value })}
-                />
-              </div>
-              <div className="field">
-                <label>YouTube URL</label>
-                <input
-                  value={store.youtubeUrl}
-                  onChange={(e) => setStore({ ...store, youtubeUrl: e.target.value })}
-                />
-              </div>
-            </div>
-            <div className="field">
-              <label>Free Gift Banner Text</label>
-              <input
-                value={store.freeGiftBanner}
-                onChange={(e) => setStore({ ...store, freeGiftBanner: e.target.value })}
-              />
-            </div>
-            <button type="submit" className="btn btn-gold">
-              <Save size={15} /> Save Brand Settings
-            </button>
-          </form>
+              <button type="submit" className="btn btn-gold">
+                <Save size={15} /> Save Instagram Auto-Sync
+              </button>
+            </form>
+          </>
         )}
       </main>
     </div>
