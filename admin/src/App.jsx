@@ -3,6 +3,7 @@ import {
   Crown,
   ExternalLink,
   Gem,
+  Instagram,
   LayoutDashboard,
   LogOut,
   MessageCircle,
@@ -66,6 +67,14 @@ export default function App() {
   const [showAddForm, setShowAddForm] = useState(false);
   const [newProduct, setNewProduct] = useState(EMPTY_PRODUCT);
   const [igConfig, setIgConfig] = useState({ igUserId: "", igAccessToken: "", connected: false });
+  const [igPosts, setIgPosts] = useState([]);
+  const [newIgPost, setNewIgPost] = useState({
+    permalink: "",
+    caption: "",
+    mediaUrl: "",
+    tag: "NEW REEL",
+    imageType: "necklace"
+  });
 
   function notify(msg) {
     setToast(msg);
@@ -107,6 +116,7 @@ export default function App() {
       if (igRes.ok) {
         const igData = await igRes.json();
         setIgConfig((prev) => ({ ...prev, connected: Boolean(igData.connected) }));
+        setIgPosts(igData.posts || []);
       }
     } catch {
       // handled by apiFetch or offline state
@@ -175,6 +185,34 @@ export default function App() {
       const data = await res.json();
       setIgConfig((prev) => ({ ...prev, connected: data.connected }));
       notify(data.connected ? "Instagram Graph API Auto-Sync connected!" : "Instagram credentials cleared.");
+    }
+  }
+
+  async function addInstagramPost(e) {
+    e.preventDefault();
+    if (!newIgPost.permalink.trim()) return;
+    const res = await apiFetch("/api/instagram/posts", {
+      method: "POST",
+      body: JSON.stringify(newIgPost)
+    });
+    if (res.ok) {
+      setNewIgPost({
+        permalink: "",
+        caption: "",
+        mediaUrl: "",
+        tag: "NEW REEL",
+        imageType: "necklace"
+      });
+      await loadAll();
+      notify("Instagram post link published on Storefront!");
+    }
+  }
+
+  async function removeInstagramPost(id) {
+    const res = await apiFetch(`/api/instagram/posts/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      await loadAll();
+      notify("Instagram post removed.");
     }
   }
 
@@ -274,6 +312,9 @@ export default function App() {
         <button className={`nav-item ${tab === "orders" ? "active" : ""}`} onClick={() => setTab("orders")}>
           <ShoppingCart size={16} /> DM Orders ({inquiries.length})
         </button>
+        <button className={`nav-item ${tab === "instagram" ? "active" : ""}`} onClick={() => setTab("instagram")}>
+          <Instagram size={16} /> Instagram Posts ({igPosts.length})
+        </button>
         <button className={`nav-item ${tab === "branding" ? "active" : ""}`} onClick={() => setTab("branding")}>
           <Settings size={16} /> Store & Offers
         </button>
@@ -301,6 +342,7 @@ export default function App() {
               {tab === "overview" && "Showroom Overview & Live Gold Rates"}
               {tab === "catalog" && "BIS Hallmarked Jewellery Catalog"}
               {tab === "orders" && "Customer Orders & Instagram/WhatsApp Inquiries"}
+              {tab === "instagram" && "Add Instagram Posts & Reels by Link"}
               {tab === "branding" && "Brand Profile & Promo Settings"}
             </h1>
             <div style={{ fontSize: 13, color: "var(--muted)" }}>
@@ -633,6 +675,109 @@ export default function App() {
               </tbody>
             </table>
           </div>
+        )}
+
+        {/* INSTAGRAM POSTS BY LINK */}
+        {tab === "instagram" && (
+          <>
+            <form className="panel panel-gold" onSubmit={addInstagramPost}>
+              <h2 className="serif gold-text" style={{ marginTop: 0, fontSize: 24 }}>
+                Post Instagram Link Directly to Website
+              </h2>
+              <p style={{ fontSize: 13, color: "var(--muted)", marginTop: 0 }}>
+                Paste any @liluzevarmahal Instagram Reel or Post URL below — it saves to MongoDB and appears immediately
+                on the storefront.
+              </p>
+              <div className="form-grid">
+                <div className="field">
+                  <label>Instagram Post / Reel Link *</label>
+                  <input
+                    required
+                    type="url"
+                    value={newIgPost.permalink}
+                    onChange={(e) => setNewIgPost({ ...newIgPost, permalink: e.target.value })}
+                    placeholder="https://www.instagram.com/reel/... or /p/..."
+                  />
+                </div>
+                <div className="field">
+                  <label>Badge Tag</label>
+                  <input
+                    value={newIgPost.tag}
+                    onChange={(e) => setNewIgPost({ ...newIgPost, tag: e.target.value })}
+                    placeholder="e.g. NEW REEL / FREE GIFT / JODHA GOLD"
+                  />
+                </div>
+                <div className="field">
+                  <label>Card Artwork Style (if no photo URL)</label>
+                  <select
+                    value={newIgPost.imageType}
+                    onChange={(e) => setNewIgPost({ ...newIgPost, imageType: e.target.value })}
+                  >
+                    <option value="necklace">Bridal Necklace</option>
+                    <option value="jodha">Jodha Polki Choker</option>
+                    <option value="kadhe">Gold Kadhe</option>
+                    <option value="earrings">Ruby / Gold Earrings</option>
+                    <option value="ring">Gents Signet Ring</option>
+                    <option value="coin">24K Gold Coin</option>
+                    <option value="silver-payal">925 Silver Payal</option>
+                  </select>
+                </div>
+                <div className="field">
+                  <label>Photo / Thumbnail URL (Optional)</label>
+                  <input
+                    value={newIgPost.mediaUrl}
+                    onChange={(e) => setNewIgPost({ ...newIgPost, mediaUrl: e.target.value })}
+                    placeholder="https://... (optional)"
+                  />
+                </div>
+              </div>
+              <div className="field">
+                <label>Caption</label>
+                <textarea
+                  rows={2}
+                  value={newIgPost.caption}
+                  onChange={(e) => setNewIgPost({ ...newIgPost, caption: e.target.value })}
+                  placeholder="e.g. 22K BIS Hallmark Bridal Set • ₹1,000 Off Today at Dadri Showroom"
+                />
+              </div>
+              <button type="submit" className="btn btn-gold">
+                <Plus size={15} /> Publish Instagram Post to Website
+              </button>
+            </form>
+
+            <div className="panel table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tag</th>
+                    <th>Caption</th>
+                    <th>Instagram Link</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {igPosts.map((post) => (
+                    <tr key={post.id}>
+                      <td>
+                        <strong>{post.tag || post.mediaType}</strong>
+                      </td>
+                      <td style={{ maxWidth: 420 }}>{post.caption}</td>
+                      <td>
+                        <a href={post.permalink} target="_blank" rel="noreferrer" className="btn btn-dark">
+                          <ExternalLink size={13} /> Open Link
+                        </a>
+                      </td>
+                      <td>
+                        <button className="btn btn-danger" onClick={() => removeInstagramPost(post.id)}>
+                          <Trash2 size={14} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {/* BRANDING */}

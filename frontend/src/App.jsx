@@ -842,7 +842,7 @@ export default function App() {
             </div>
 
             <div className="product-grid" style={{ marginBottom: 0 }}>
-              {igFeed.posts.slice(0, 4).map((post) => (
+              {igFeed.posts.slice(0, 8).map((post) => (
                 <article key={post.id} className="product-card">
                   <a href={post.permalink} target="_blank" rel="noreferrer" className="product-media">
                     <JewelleryArt type={post.imageType || "necklace"} imageUrl={post.mediaUrl} alt={post.caption} />

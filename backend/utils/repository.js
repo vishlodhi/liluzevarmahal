@@ -10,9 +10,53 @@ import {
   INITIAL_STORE
 } from "../data/seed.js";
 import { Inquiry } from "../models/Inquiry.js";
+import { InstagramPost } from "../models/InstagramPost.js";
 import { Product } from "../models/Product.js";
 import { Rate } from "../models/Rate.js";
 import { Store } from "../models/Store.js";
+
+const DEFAULT_IG_POSTS = [
+  {
+    id: "ig-1",
+    caption: "100% BIS 916 Hallmark Bridal Sets • Flat ₹1,000 Less on Today's Gold Rate + Free Gift on Festive Booking! Call 84332 11577 (Dadri).",
+    mediaType: "VIDEO",
+    imageType: "necklace",
+    mediaUrl: "",
+    permalink: "https://www.instagram.com/liluzevarmahal/",
+    tag: "FREE GIFT REEL",
+    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString()
+  },
+  {
+    id: "ig-2",
+    caption: "Jodha Gold Heritage Choker & Jadau Collection — Crafted in pure 22K gold at Lilu Zevar Mahal, Dadri.",
+    mediaType: "IMAGE",
+    imageType: "jodha",
+    mediaUrl: "",
+    permalink: "https://www.instagram.com/liluzevarmahal/",
+    tag: "JODHA GOLD",
+    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString()
+  },
+  {
+    id: "ig-3",
+    caption: "Evergreen Ruby & 22K Gold Square Studs — Everyday royal elegance. DM @liluzevarmahal or WhatsApp 84332 11577 to order.",
+    mediaType: "IMAGE",
+    imageType: "earrings",
+    mediaUrl: "",
+    permalink: "https://www.instagram.com/liluzevarmahal/",
+    tag: "EVERGREEN",
+    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString()
+  },
+  {
+    id: "ig-4",
+    caption: "New Arrival: Heavy 22K Gold Kadhe & Gents Signet Rings — 100% HUID certified purity in Dadri.",
+    mediaType: "VIDEO",
+    imageType: "kadhe",
+    mediaUrl: "",
+    permalink: "https://www.instagram.com/liluzevarmahal/",
+    tag: "KADHE REEL",
+    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 72).toISOString()
+  }
+];
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const JSON_DB_PATH = path.join(__dirname, "..", "data", "store.json");
@@ -29,7 +73,8 @@ function ensureJsonFile() {
           rates: INITIAL_RATES,
           highlights: INITIAL_HIGHLIGHTS,
           products: INITIAL_PRODUCTS,
-          inquiries: INITIAL_INQUIRIES
+          inquiries: INITIAL_INQUIRIES,
+          instagramPosts: DEFAULT_IG_POSTS
         },
         null,
         2
@@ -63,6 +108,9 @@ export async function ensureSeededData() {
 
     const inqCount = await Inquiry.countDocuments();
     if (inqCount === 0) await Inquiry.insertMany(INITIAL_INQUIRIES);
+
+    const igCount = await InstagramPost.countDocuments();
+    if (igCount === 0) await InstagramPost.insertMany(DEFAULT_IG_POSTS);
     return;
   }
   ensureJsonFile();
@@ -213,6 +261,40 @@ export const repository = {
     const before = db.inquiries.length;
     db.inquiries = db.inquiries.filter((i) => i.id !== id);
     if (db.inquiries.length === before) return false;
+    writeJson(db);
+    return true;
+  },
+
+  async getInstagramPosts() {
+    if (isMongoConnected()) {
+      const list = await InstagramPost.find({}).sort({ timestamp: -1 }).lean();
+      return list.length > 0 ? list : DEFAULT_IG_POSTS;
+    }
+    const db = readJson();
+    return db.instagramPosts || DEFAULT_IG_POSTS;
+  },
+
+  async createInstagramPost(postData) {
+    if (isMongoConnected()) {
+      const doc = await InstagramPost.create(postData);
+      return doc.toObject();
+    }
+    const db = readJson();
+    db.instagramPosts = [postData, ...(db.instagramPosts || DEFAULT_IG_POSTS)];
+    writeJson(db);
+    return postData;
+  },
+
+  async deleteInstagramPost(id) {
+    if (isMongoConnected()) {
+      const res = await InstagramPost.findOneAndDelete({ id }).lean();
+      return Boolean(res);
+    }
+    const db = readJson();
+    const list = db.instagramPosts || DEFAULT_IG_POSTS;
+    const next = list.filter((p) => p.id !== id);
+    if (next.length === list.length) return false;
+    db.instagramPosts = next;
     writeJson(db);
     return true;
   }

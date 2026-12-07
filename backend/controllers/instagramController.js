@@ -1,54 +1,10 @@
 import { env } from "../config/env.js";
-
-const DEFAULT_IG_POSTS = [
-  {
-    id: "ig-1",
-    caption: "100% BIS 916 Hallmark Bridal Sets • Flat ₹1,000 Less on Today's Gold Rate + Free Gift on Festive Booking! Call 84332 11577 (Dadri).",
-    mediaType: "VIDEO",
-    imageType: "necklace",
-    mediaUrl: "",
-    permalink: "https://www.instagram.com/liluzevarmahal/",
-    tag: "FREE GIFT REEL",
-    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString()
-  },
-  {
-    id: "ig-2",
-    caption: "Jodha Gold Heritage Choker & Jadau Collection — Crafted in pure 22K gold at Lilu Zevar Mahal, Dadri.",
-    mediaType: "IMAGE",
-    imageType: "jodha",
-    mediaUrl: "",
-    permalink: "https://www.instagram.com/liluzevarmahal/",
-    tag: "JODHA GOLD",
-    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString()
-  },
-  {
-    id: "ig-3",
-    caption: "Evergreen Ruby & 22K Gold Square Studs — Everyday royal elegance. DM @liluzevarmahal or WhatsApp 84332 11577 to order.",
-    mediaType: "IMAGE",
-    imageType: "earrings",
-    mediaUrl: "",
-    permalink: "https://www.instagram.com/liluzevarmahal/",
-    tag: "EVERGREEN",
-    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString()
-  },
-  {
-    id: "ig-4",
-    caption: "New Arrival: Heavy 22K Gold Kadhe & Gents Signet Rings — 100% HUID certified purity in Dadri.",
-    mediaType: "VIDEO",
-    imageType: "kadhe",
-    mediaUrl: "",
-    permalink: "https://www.instagram.com/liluzevarmahal/",
-    tag: "KADHE REEL",
-    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 72).toISOString()
-  }
-];
+import { repository } from "../utils/repository.js";
 
 let runtimeConfig = {
   igUserId: env.IG_USER_ID || "",
   igAccessToken: env.IG_ACCESS_TOKEN || ""
 };
-
-let customPosts = [...DEFAULT_IG_POSTS];
 
 async function fetchMetaGraphPosts(igUserId, accessToken) {
   const fields = "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp";
@@ -71,36 +27,42 @@ async function fetchMetaGraphPosts(igUserId, accessToken) {
   }));
 }
 
-export async function getInstagramFeed(_req, res) {
-  const userId = runtimeConfig.igUserId || env.IG_USER_ID;
-  const token = runtimeConfig.igAccessToken || env.IG_ACCESS_TOKEN;
+export async function getInstagramFeed(_req, res, next) {
+  try {
+    const userId = runtimeConfig.igUserId || env.IG_USER_ID;
+    const token = runtimeConfig.igAccessToken || env.IG_ACCESS_TOKEN;
 
-  if (userId && token) {
-    try {
-      const livePosts = await fetchMetaGraphPosts(userId, token);
-      return res.json({
-        mode: "meta-graph-api",
-        connected: true,
-        handle: "liluzevarmahal",
-        posts: livePosts
-      });
-    } catch (err) {
-      return res.json({
-        mode: "fallback-on-error",
-        connected: false,
-        error: err.message,
-        handle: "liluzevarmahal",
-        posts: customPosts
-      });
+    if (userId && token) {
+      try {
+        const livePosts = await fetchMetaGraphPosts(userId, token);
+        return res.json({
+          mode: "meta-graph-api",
+          connected: true,
+          handle: "liluzevarmahal",
+          posts: livePosts
+        });
+      } catch (err) {
+        const savedPosts = await repository.getInstagramPosts();
+        return res.json({
+          mode: "fallback-on-error",
+          connected: false,
+          error: err.message,
+          handle: "liluzevarmahal",
+          posts: savedPosts
+        });
+      }
     }
-  }
 
-  return res.json({
-    mode: "curated",
-    connected: false,
-    handle: "liluzevarmahal",
-    posts: customPosts
-  });
+    const savedPosts = await repository.getInstagramPosts();
+    return res.json({
+      mode: "curated",
+      connected: false,
+      handle: "liluzevarmahal",
+      posts: savedPosts
+    });
+  } catch (err) {
+    next(err);
+  }
 }
 
 export async function updateInstagramConfig(req, res) {
@@ -113,19 +75,41 @@ export async function updateInstagramConfig(req, res) {
   });
 }
 
-export async function addCuratedInstagramPost(req, res) {
-  const { caption, mediaUrl, permalink, tag, imageType } = req.body || {};
-  if (!caption) return res.status(400).json({ error: "Caption is required" });
-  const entry = {
-    id: `ig-${Date.now()}`,
-    caption: String(caption).trim(),
-    mediaType: "IMAGE",
-    mediaUrl: String(mediaUrl || "").trim(),
-    imageType: imageType || "necklace",
-    permalink: String(permalink || "https://www.instagram.com/liluzevarmahal/").trim(),
-    tag: tag || "NEW POST",
-    timestamp: new Date().toISOString()
-  };
-  customPosts.unshift(entry);
-  return res.status(201).json(entry);
+export async function addCuratedInstagramPost(req, res, next) {
+  try {
+    const { caption, mediaUrl, permalink, tag, imageType, mediaType } = req.body || {};
+    if (!permalink && !caption) {
+      return res.status(400).json({ error: "Instagram link or caption is required" });
+    }
+    const cleanLink = String(permalink || "https://www.instagram.com/liluzevarmahal/").trim();
+    const isReel = cleanLink.includes("/reel/");
+
+    const entry = {
+      id: `ig-${Date.now()}`,
+      caption:
+        String(caption || "").trim() ||
+        "New Arrival from @liluzevarmahal • 100% BIS Hallmark Gold & Silver (Dadri)",
+      mediaType: mediaType || (isReel ? "VIDEO" : "IMAGE"),
+      mediaUrl: String(mediaUrl || "").trim(),
+      imageType: imageType || "necklace",
+      permalink: cleanLink,
+      tag: String(tag || "").trim() || (isReel ? "INSTAGRAM REEL" : "INSTAGRAM POST"),
+      timestamp: new Date().toISOString()
+    };
+
+    const created = await repository.createInstagramPost(entry);
+    return res.status(201).json(created);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function deleteCuratedInstagramPost(req, res, next) {
+  try {
+    const deleted = await repository.deleteInstagramPost(req.params.id);
+    if (!deleted) return res.status(404).json({ error: "Instagram post not found" });
+    return res.json({ deleted: req.params.id });
+  } catch (err) {
+    next(err);
+  }
 }
