@@ -1,14 +1,17 @@
 :root {
-  --bg: #070709;
-  --surface: #111115;
-  --surface-2: #18181f;
-  --border: rgba(212, 175, 55, 0.24);
-  --border-soft: rgba(255, 255, 255, 0.08);
-  --gold: #e5b84b;
-  --gold-light: #fff0b3;
-  --gold-dark: #a67419;
-  --text: #faf8f2;
-  --muted: #a1a1aa;
+  --bg: #fffdf7;
+  --surface: #ffffff;
+  --surface-2: #fdf6e7;
+  --border: rgba(184, 134, 11, 0.28);
+  --border-soft: rgba(120, 83, 24, 0.14);
+  --gold: #b88214;
+  --gold-light: #8c5d05;
+  --gold-bright: #eab308;
+  --maroon: #58121f;
+  --text: #251911;
+  --text-soft: #4e3d31;
+  --muted: #756254;
+  --savings: #15803d;
 }
 
 * {
@@ -22,7 +25,7 @@ html {
 body {
   margin: 0;
   padding: 0;
-  background: radial-gradient(circle at top center, #1c1509 0%, #070709 48%);
+  background: linear-gradient(180deg, #fffdf8 0%, #fbf3e2 42%, #fffcf6 100%);
   color: var(--text);
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   min-height: 100vh;
@@ -45,43 +48,58 @@ textarea {
 }
 
 .gold-gradient-text {
-  background: linear-gradient(120deg, #fff3b8 0%, #e5b84b 45%, #c58b20 100%);
+  background: linear-gradient(120deg, #6b1524 0%, #a96d08 48%, #d4991c 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
+.text-highlight {
+  color: #8a1c2e;
+  font-weight: 700;
+}
+
+.text-savings {
+  color: var(--savings);
+  font-weight: 700;
+}
+
+.text-body {
+  color: var(--text-soft);
+}
+
 /* Top Bullion Rate Ticker */
 .ticker-bar {
-  background: linear-gradient(90deg, #1a1204, #2b1e06, #1a1204);
-  border-bottom: 1px solid var(--border);
-  padding: 8px 16px;
+  background: linear-gradient(90deg, #4b0f1b, #6a1727, #4b0f1b);
+  border-bottom: 2px solid #d4a12a;
+  padding: 9px 16px;
   font-size: 12px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 12px;
-  color: #f8e5a7;
+  gap: 10px;
+  color: #fff6dc;
 }
 
 .ticker-pill {
-  background: rgba(229, 184, 75, 0.12);
-  border: 1px solid rgba(229, 184, 75, 0.34);
+  background: rgba(255, 248, 225, 0.12);
+  border: 1px solid rgba(248, 223, 134, 0.38);
   border-radius: 999px;
   padding: 3px 11px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  color: #fff8e6;
 }
 
 .ticker-offer {
-  background: linear-gradient(120deg, #e5b84b, #f7de8a);
-  color: #140e02;
+  background: linear-gradient(120deg, #fde68a, #eab308);
+  color: #291404;
   font-weight: 800;
   border-radius: 999px;
-  padding: 3px 12px;
+  padding: 4px 13px;
 }
 
 /* Sticky Navbar */
@@ -90,8 +108,9 @@ textarea {
   top: 0;
   z-index: 40;
   backdrop-filter: blur(16px);
-  background: rgba(7, 7, 9, 0.88);
+  background: rgba(255, 253, 247, 0.92);
   border-bottom: 1px solid var(--border-soft);
+  box-shadow: 0 6px 24px rgba(120, 83, 24, 0.06);
 }
 
 .navbar-inner {
@@ -111,7 +130,7 @@ textarea {
 }
 
 .nav-brand-title {
-  font-size: 24px;
+  font-size: 25px;
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: 0.4px;
@@ -126,14 +145,14 @@ textarea {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 22px;
   font-size: 13.5px;
   font-weight: 600;
-  color: #d4d4d8;
+  color: var(--text-soft);
 }
 
 .nav-links a:hover {
-  color: var(--gold-light);
+  color: var(--maroon);
 }
 
 .nav-actions {
@@ -153,7 +172,7 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  transition: transform 0.15s, opacity 0.15s, border-color 0.2s;
+  transition: transform 0.15s, box-shadow 0.2s, border-color 0.2s;
 }
 
 .btn:hover {
@@ -161,25 +180,27 @@ textarea {
 }
 
 .btn-gold {
-  background: linear-gradient(125deg, #f8df86 0%, #d4a12a 55%, #b67e13 100%);
-  color: #140f04;
+  background: linear-gradient(125deg, #f9df7b 0%, #dfa626 55%, #b87e0e 100%);
+  color: #241504;
+  box-shadow: 0 6px 18px rgba(184, 130, 20, 0.24);
 }
 
 .btn-dark {
-  background: var(--surface-2);
+  background: #ffffff;
   color: var(--text);
   border: 1px solid var(--border-soft);
+  box-shadow: 0 2px 8px rgba(37, 25, 17, 0.05);
 }
 
 .btn-outline-gold {
-  background: rgba(229, 184, 75, 0.08);
-  color: var(--gold-light);
+  background: #fff9eb;
+  color: #7c5206;
   border: 1px solid var(--border);
 }
 
 .bag-badge {
-  background: #140f04;
-  color: var(--gold-light);
+  background: #4b0f1b;
+  color: #fff6dc;
   border-radius: 999px;
   font-size: 11px;
   padding: 1px 7px;
@@ -197,20 +218,20 @@ textarea {
 .hero-grid {
   display: grid;
   grid-template-columns: 1.25fr 0.95fr;
-  gap: 26px;
+  gap: 24px;
   align-items: stretch;
   margin-bottom: 26px;
 }
 
 .hero-main {
-  background: linear-gradient(145deg, rgba(28, 22, 11, 0.92), rgba(11, 11, 15, 0.98));
+  background: linear-gradient(135deg, #ffffff 0%, #fff6e0 55%, #faeacc 100%);
   border: 1px solid var(--border);
   border-radius: 26px;
   padding: 36px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 20px 50px rgba(154, 103, 8, 0.1);
 }
 
 .eyebrow {
@@ -221,9 +242,9 @@ textarea {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1.2px;
-  color: var(--gold-light);
-  background: rgba(229, 184, 75, 0.12);
-  border: 1px solid rgba(229, 184, 75, 0.3);
+  color: #6b1524;
+  background: rgba(212, 161, 42, 0.18);
+  border: 1px solid rgba(184, 130, 20, 0.35);
   border-radius: 999px;
   padding: 5px 13px;
   width: fit-content;
@@ -240,7 +261,7 @@ textarea {
 .hero-sub {
   font-size: 15px;
   line-height: 1.65;
-  color: #d4d4d8;
+  color: var(--text-soft);
   max-width: 580px;
   margin: 0 0 24px;
 }
@@ -252,13 +273,14 @@ textarea {
 }
 
 .rate-board-card {
-  background: linear-gradient(160deg, #15120b, #0c0c10);
+  background: linear-gradient(160deg, #ffffff 0%, #fdf5e4 100%);
   border: 1px solid var(--border);
   border-radius: 26px;
   padding: 26px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  box-shadow: 0 20px 50px rgba(154, 103, 8, 0.09);
 }
 
 .rate-row {
@@ -266,15 +288,16 @@ textarea {
   justify-content: space-between;
   align-items: center;
   padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.03);
+  background: #ffffff;
   border: 1px solid var(--border-soft);
   border-radius: 14px;
   margin-bottom: 10px;
+  box-shadow: 0 3px 10px rgba(37, 25, 17, 0.03);
 }
 
 .rate-row strong {
   font-size: 18px;
-  color: var(--gold-light);
+  color: #8a5b05;
 }
 
 /* Trust Pillars */
@@ -293,15 +316,16 @@ textarea {
   display: flex;
   align-items: center;
   gap: 12px;
+  box-shadow: 0 8px 24px rgba(120, 83, 24, 0.05);
 }
 
 .trust-icon {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 12px;
-  background: rgba(229, 184, 75, 0.12);
-  border: 1px solid rgba(229, 184, 75, 0.28);
-  color: var(--gold-light);
+  background: linear-gradient(135deg, #fff5d6, #f8df8d);
+  border: 1px solid var(--border);
+  color: #6b1524;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -319,7 +343,7 @@ textarea {
 }
 
 .section-title {
-  font-size: 32px;
+  font-size: 34px;
   margin: 0;
   font-weight: 700;
 }
@@ -340,9 +364,9 @@ textarea {
 }
 
 .cat-chip {
-  background: var(--surface);
+  background: #ffffff;
   border: 1px solid var(--border-soft);
-  color: #e4e4e7;
+  color: var(--text-soft);
   border-radius: 12px;
   padding: 10px 16px;
   font-size: 13px;
@@ -354,9 +378,9 @@ textarea {
 
 .cat-chip.active,
 .cat-chip:hover {
-  background: rgba(229, 184, 75, 0.15);
+  background: linear-gradient(125deg, #fff3c4, #fde68a);
   border-color: var(--gold);
-  color: var(--gold-light);
+  color: #4b0f1b;
 }
 
 /* Filter & Search Bar */
@@ -376,7 +400,7 @@ textarea {
 }
 
 .pill-btn {
-  background: var(--surface);
+  background: #ffffff;
   border: 1px solid var(--border-soft);
   color: var(--muted);
   padding: 7px 14px;
@@ -387,9 +411,9 @@ textarea {
 }
 
 .pill-btn.active {
-  background: rgba(229, 184, 75, 0.16);
-  color: var(--gold-light);
-  border-color: var(--gold);
+  background: #4b0f1b;
+  color: #fff6dc;
+  border-color: #4b0f1b;
 }
 
 .search-inline {
@@ -399,7 +423,7 @@ textarea {
 
 .search-inline input {
   width: 100%;
-  background: var(--surface);
+  background: #ffffff;
   border: 1px solid var(--border-soft);
   color: var(--text);
   border-radius: 10px;
@@ -435,18 +459,20 @@ textarea {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s, border-color 0.2s;
+  box-shadow: 0 10px 28px rgba(120, 83, 24, 0.06);
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
 .product-card:hover {
   transform: translateY(-4px);
   border-color: var(--border);
+  box-shadow: 0 18px 36px rgba(154, 103, 8, 0.14);
 }
 
 .product-media {
   position: relative;
   aspect-ratio: 1 / 1;
-  background: #0b0a08;
+  background: #17120c;
   overflow: hidden;
   cursor: pointer;
 }
@@ -472,9 +498,9 @@ textarea {
 }
 
 .badge-bis {
-  background: rgba(7, 7, 9, 0.84);
-  border: 1px solid rgba(229, 184, 75, 0.45);
-  color: var(--gold-light);
+  background: rgba(255, 252, 245, 0.92);
+  border: 1px solid rgba(184, 130, 20, 0.45);
+  color: #5a3c03;
   font-size: 10px;
   font-weight: 700;
   padding: 4px 9px;
@@ -482,8 +508,8 @@ textarea {
 }
 
 .badge-tag {
-  background: linear-gradient(120deg, #e5b84b, #f7df8d);
-  color: #181003;
+  background: linear-gradient(120deg, #fde68a, #eab308);
+  color: #2c1703;
   font-size: 10px;
   font-weight: 800;
   padding: 4px 9px;
@@ -502,16 +528,16 @@ textarea {
 
 .like-pill,
 .weight-pill {
-  background: rgba(7, 7, 9, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 253, 247, 0.92);
+  border: 1px solid rgba(184, 130, 20, 0.35);
   border-radius: 999px;
   padding: 4px 10px;
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .like-pill {
-  color: #fda4af;
+  color: #9f1239;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -519,7 +545,7 @@ textarea {
 }
 
 .weight-pill {
-  color: #e4e4e7;
+  color: #251911;
 }
 
 .product-body {
@@ -533,16 +559,17 @@ textarea {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.7px;
-  color: var(--gold);
+  color: #9a6708;
   font-weight: 700;
   margin-bottom: 4px;
 }
 
 .product-title {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
   margin: 0 0 6px;
-  line-height: 1.28;
+  line-height: 1.25;
+  color: var(--text);
 }
 
 .product-desc {
@@ -564,7 +591,7 @@ textarea {
 .price-offer {
   font-size: 20px;
   font-weight: 800;
-  color: var(--gold-light);
+  color: #6b1524;
 }
 
 .price-market {
@@ -575,7 +602,7 @@ textarea {
 
 .price-save {
   font-size: 11px;
-  color: #4ade80;
+  color: var(--savings);
   font-weight: 700;
 }
 
@@ -587,7 +614,7 @@ textarea {
 
 /* Split Sections (Buy/Sell Gold + Calculator) */
 .split-card {
-  background: var(--surface);
+  background: linear-gradient(145deg, #ffffff 0%, #fdf6e7 100%);
   border: 1px solid var(--border);
   border-radius: 22px;
   padding: 28px;
@@ -595,6 +622,7 @@ textarea {
   grid-template-columns: 1.05fr 1fr;
   gap: 28px;
   margin-bottom: 36px;
+  box-shadow: 0 16px 40px rgba(154, 103, 8, 0.08);
 }
 
 .field {
@@ -606,14 +634,14 @@ textarea {
 
 .field label {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-soft);
   font-weight: 600;
 }
 
 .field input,
 .field select,
 .field textarea {
-  background: #0a0a0d;
+  background: #ffffff;
   border: 1px solid var(--border-soft);
   border-radius: 10px;
   color: var(--text);
@@ -629,13 +657,14 @@ textarea {
 }
 
 .calc-summary {
-  background: linear-gradient(155deg, #1a150b, #0c0c0f);
+  background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 22px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  box-shadow: 0 8px 24px rgba(154, 103, 8, 0.06);
 }
 
 .summary-line {
@@ -648,21 +677,22 @@ textarea {
 
 /* Showroom Banner */
 .showroom-card {
-  background: linear-gradient(135deg, #191308, #0e0e12);
+  background: linear-gradient(135deg, #fffdf8 0%, #faeccf 100%);
   border: 1px solid var(--border);
   border-radius: 22px;
-  padding: 28px;
+  padding: 30px;
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: 24px;
   align-items: center;
+  box-shadow: 0 18px 42px rgba(154, 103, 8, 0.1);
 }
 
 /* Modal & Drawer */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.78);
+  background: rgba(37, 25, 17, 0.55);
   backdrop-filter: blur(8px);
   z-index: 60;
   display: flex;
@@ -672,7 +702,7 @@ textarea {
 }
 
 .modal-panel {
-  background: var(--surface);
+  background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 22px;
   max-width: 780px;
@@ -680,19 +710,29 @@ textarea {
   max-height: 92vh;
   overflow-y: auto;
   padding: 24px;
+  box-shadow: 0 24px 64px rgba(37, 25, 17, 0.25);
+}
+
+.modal-breakdown {
+  background: #fdf7ea;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 14px 0;
+  font-size: 13px;
 }
 
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.72);
+  background: rgba(37, 25, 17, 0.5);
   z-index: 70;
   display: flex;
   justify-content: flex-end;
 }
 
 .drawer-panel {
-  background: var(--surface);
+  background: #ffffff;
   border-left: 1px solid var(--border);
   width: 100%;
   max-width: 440px;
@@ -705,7 +745,7 @@ textarea {
 }
 
 .bag-item {
-  background: #0b0b0e;
+  background: #fdf8ec;
   border: 1px solid var(--border-soft);
   border-radius: 12px;
   padding: 12px;
@@ -717,6 +757,7 @@ textarea {
 
 .footer {
   border-top: 1px solid var(--border-soft);
+  background: #fdf6e7;
   padding: 32px 20px;
   text-align: center;
   color: var(--muted);

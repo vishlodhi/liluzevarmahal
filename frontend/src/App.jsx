@@ -22,7 +22,12 @@ import {
 import BrandLogo from "./components/BrandLogo.jsx";
 import JewelleryArt from "./components/JewelleryArt.jsx";
 
-const API_BASE = import.meta.env.VITE_API_URL || "";
+const IS_LOCAL =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
+const API_BASE =
+  import.meta.env.VITE_API_URL || (IS_LOCAL ? "" : "https://liluzevarmahal.onrender.com");
 
 const FALLBACK_STORE = {
   brandName: "Lilu Zevar Mahal",
@@ -60,6 +65,12 @@ const CATEGORY_TABS = [
 ];
 
 const formatINR = (num) => `₹${Number(num || 0).toLocaleString("en-IN")}`;
+
+function getInstagramEmbedUrl(permalink = "") {
+  const match = String(permalink).match(/instagram\.com\/(p|reel)\/([A-Za-z0-9_-]+)/i);
+  if (!match) return "";
+  return `https://www.instagram.com/${match[1].toLowerCase()}/${match[2]}/embed`;
+}
 
 export default function App() {
   const [store, setStore] = useState(FALLBACK_STORE);
@@ -369,7 +380,7 @@ export default function App() {
               <p className="hero-sub">
                 Welcome to <strong>{store.brandName}</strong>, {store.address}. Discover certified 24K, 22K (916),
                 18K gold and pure 925/999 silver ornaments with{" "}
-                <strong style={{ color: "#fde68a" }}>{store.promoHighlight}</strong> and transparent making charges.
+                <strong className="text-highlight">{store.promoHighlight}</strong> and transparent making charges.
               </p>
             </div>
 
@@ -385,7 +396,7 @@ export default function App() {
                   <Phone size={15} /> Call {store.phone}
                 </a>
               </div>
-              <div style={{ marginTop: 16, fontSize: 12.5, color: "#fde68a", display: "flex", alignItems: "center", gap: 8 }}>
+              <div className="text-highlight" style={{ marginTop: 16, fontSize: 12.5, display: "flex", alignItems: "center", gap: 8 }}>
                 <Gift size={15} /> {store.freeGiftBanner}
               </div>
             </div>
@@ -412,7 +423,7 @@ export default function App() {
                 </div>
                 <div style={{ textAlign: "right" }}>
                   <strong>{formatINR(rates.gold24kPer10g)}</strong>
-                  <div style={{ fontSize: 11, color: "#4ade80" }}>
+                  <div className="text-savings" style={{ fontSize: 11 }}>
                     Offer: {formatINR(rates.gold24kPer10g - rates.discountPer10g)}
                   </div>
                 </div>
@@ -425,7 +436,7 @@ export default function App() {
                 </div>
                 <div style={{ textAlign: "right" }}>
                   <strong>{formatINR(rates.gold22kPer10g)}</strong>
-                  <div style={{ fontSize: 11, color: "#4ade80" }}>
+                  <div className="text-savings" style={{ fontSize: 11 }}>
                     Offer: {formatINR(rates.gold22kPer10g - rates.discountPer10g)}
                   </div>
                 </div>
@@ -438,7 +449,7 @@ export default function App() {
                 </div>
                 <div style={{ textAlign: "right" }}>
                   <strong>{formatINR(rates.gold18kPer10g)}</strong>
-                  <div style={{ fontSize: 11, color: "#4ade80" }}>
+                  <div className="text-savings" style={{ fontSize: 11 }}>
                     Offer: {formatINR(rates.gold18kPer10g - rates.discountPer10g)}
                   </div>
                 </div>
@@ -642,7 +653,7 @@ export default function App() {
             <h2 className="serif gold-gradient-text" style={{ fontSize: 32, margin: "0 0 10px" }}>
               Sell or Exchange Old Gold at Today&apos;s Full Rate
             </h2>
-            <p style={{ color: "#d4d4d8", fontSize: 14, lineHeight: 1.65, marginBottom: 18 }}>
+            <p className="text-body" style={{ fontSize: 14, lineHeight: 1.65, marginBottom: 18 }}>
               Looking to sell gold or upgrade old family jewellery in <strong>Dadri</strong>? At{" "}
               <strong>{store.brandName}</strong>, we test purity transparently on a digital Karatometer right in
               front of you and offer <strong>100% exchange value</strong> or instant cash/UPI settlement at live
@@ -712,7 +723,7 @@ export default function App() {
               Book Free Purity Check & Valuation
             </button>
             {sellSubmitted && (
-              <div style={{ marginTop: 10, fontSize: 12.5, color: "#86efac" }}>
+              <div className="text-savings" style={{ marginTop: 10, fontSize: 12.5 }}>
                 Valuation Request {sellSubmitted.id} logged! Visit our Dadri showroom or call {store.phone}.
               </div>
             )}
@@ -730,7 +741,7 @@ export default function App() {
             </h2>
             <p style={{ color: "var(--muted)", fontSize: 13.5, marginBottom: 18 }}>
               Calculate your ornament cost with our live{" "}
-              <strong style={{ color: "#fde68a" }}>{formatINR(rates.discountPer10g)} less</strong> gold rate offer.
+              <strong className="text-highlight">{formatINR(rates.discountPer10g)} less</strong> gold rate offer.
             </p>
 
             <div className="field">
@@ -776,8 +787,8 @@ export default function App() {
                 <span>{formatINR(calcStats.base10g)}</span>
               </div>
               <div className="summary-line">
-                <span style={{ color: "#4ade80" }}>Lilu Zevar Mahal Offer Rate (10g)</span>
-                <strong style={{ color: "#4ade80" }}>{formatINR(calcStats.offer10g)}</strong>
+                <span className="text-savings">Lilu Zevar Mahal Offer Rate (10g)</span>
+                <strong className="text-savings">{formatINR(calcStats.offer10g)}</strong>
               </div>
               <div className="summary-line">
                 <span>Metal Value ({calcWeight}g)</span>
@@ -802,7 +813,7 @@ export default function App() {
                   {formatINR(calcStats.offerWithGst)}
                 </span>
               </div>
-              <div style={{ fontSize: 13, color: "#4ade80", fontWeight: 700, marginBottom: 14 }}>
+              <div className="text-savings" style={{ fontSize: 13, marginBottom: 14 }}>
                 Total Direct Savings: {formatINR(calcStats.savings)}
               </div>
               <a
@@ -842,31 +853,46 @@ export default function App() {
             </div>
 
             <div className="product-grid" style={{ marginBottom: 0 }}>
-              {igFeed.posts.slice(0, 8).map((post) => (
-                <article key={post.id} className="product-card">
-                  <a href={post.permalink} target="_blank" rel="noreferrer" className="product-media">
-                    <JewelleryArt type={post.imageType || "necklace"} imageUrl={post.mediaUrl} alt={post.caption} />
-                    <div className="card-top-badges">
-                      <span className="badge-bis">@{store.handle}</span>
-                      <span className="badge-tag">{post.tag || post.mediaType}</span>
+              {igFeed.posts.slice(0, 8).map((post) => {
+                const embedUrl = !post.mediaUrl ? getInstagramEmbedUrl(post.permalink) : "";
+                return (
+                  <article key={post.id} className="product-card">
+                    {embedUrl ? (
+                      <div className="product-media" style={{ aspectRatio: "4 / 5", background: "#0b0a08" }}>
+                        <iframe
+                          src={embedUrl}
+                          title={post.caption || "Lilu Zevar Mahal Instagram Post"}
+                          style={{ width: "100%", height: "100%", border: "none", background: "#fff" }}
+                          loading="lazy"
+                          allowTransparency={true}
+                        />
+                      </div>
+                    ) : (
+                      <a href={post.permalink} target="_blank" rel="noreferrer" className="product-media">
+                        <JewelleryArt type={post.imageType || "necklace"} imageUrl={post.mediaUrl} alt={post.caption} />
+                        <div className="card-top-badges">
+                          <span className="badge-bis">@{store.handle}</span>
+                          <span className="badge-tag">{post.tag || post.mediaType}</span>
+                        </div>
+                      </a>
+                    )}
+                    <div className="product-body">
+                      <p className="product-desc text-body" style={{ marginBottom: 12 }}>
+                        {post.caption}
+                      </p>
+                      <a
+                        href={post.permalink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-outline-gold"
+                        style={{ width: "100%" }}
+                      >
+                        <Instagram size={14} /> View on Instagram
+                      </a>
                     </div>
-                  </a>
-                  <div className="product-body">
-                    <p className="product-desc" style={{ color: "#e4e4e7", marginBottom: 12 }}>
-                      {post.caption}
-                    </p>
-                    <a
-                      href={post.permalink}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn btn-outline-gold"
-                      style={{ width: "100%" }}
-                    >
-                      <Instagram size={14} /> View on Instagram
-                    </a>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           </section>
         )}
@@ -880,19 +906,19 @@ export default function App() {
             <h2 className="serif gold-gradient-text" style={{ fontSize: 34, margin: "0 0 10px" }}>
               {store.brandName} — Dadri
             </h2>
-            <p style={{ color: "#d4d4d8", fontSize: 14.5, lineHeight: 1.65, margin: "0 0 16px" }}>
+            <p className="text-body" style={{ fontSize: 14.5, lineHeight: 1.65, margin: "0 0 16px" }}>
               Experience bridal gold necklaces, Jodha polki chokers, gold kadhe, gents rings, and pure silver articles
               in person at our Dadri showroom.
             </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 14, color: "#e4e4e7" }}>
+            <div className="text-body" style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 14 }}>
               <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <MapPin size={16} color="#e5b84b" /> {store.address}
+                <MapPin size={16} color="#9a6708" /> {store.address}
               </span>
               <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <Clock size={16} color="#e5b84b" /> {store.timings || "10:30 AM – 8:30 PM (Open All Days)"}
+                <Clock size={16} color="#9a6708" /> {store.timings || "10:30 AM – 8:30 PM (Open All Days)"}
               </span>
               <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <Phone size={16} color="#e5b84b" /> {store.phone}
+                <Phone size={16} color="#9a6708" /> {store.phone}
               </span>
             </div>
           </div>
@@ -939,9 +965,9 @@ export default function App() {
                 <h2 className="serif gold-gradient-text" style={{ fontSize: 28, margin: "0 0 10px" }}>
                   {selectedProduct.name}
                 </h2>
-                <p style={{ color: "#d4d4d8", fontSize: 14, lineHeight: 1.6 }}>{selectedProduct.description}</p>
+                <p className="text-body" style={{ fontSize: 14, lineHeight: 1.6 }}>{selectedProduct.description}</p>
 
-                <div style={{ background: "#0b0b0e", borderRadius: 12, padding: 14, margin: "14px 0", fontSize: 13 }}>
+                <div className="modal-breakdown">
                   <div className="summary-line">
                     <span>Net Weight</span>
                     <strong>{selectedProduct.weightGrams} grams</strong>
@@ -952,7 +978,7 @@ export default function App() {
                   </div>
                   <div className="summary-line" style={{ borderBottom: "none" }}>
                     <span>Includes 3% GST & Making</span>
-                    <strong style={{ color: "#4ade80" }}>Saved {formatINR(selectedProduct.pricing?.savings)}</strong>
+                    <strong className="text-savings">Saved {formatINR(selectedProduct.pricing?.savings)}</strong>
                   </div>
                 </div>
 
@@ -999,14 +1025,14 @@ export default function App() {
             {orderResult && (
               <div
                 style={{
-                  background: "rgba(34, 197, 94, 0.12)",
-                  border: "1px solid rgba(34, 197, 94, 0.45)",
+                  background: "rgba(21, 128, 61, 0.1)",
+                  border: "1px solid rgba(21, 128, 61, 0.35)",
                   borderRadius: 14,
                   padding: 14,
                   fontSize: 13
                 }}
               >
-                <strong style={{ color: "#86efac", display: "block", marginBottom: 4 }}>
+                <strong className="text-savings" style={{ display: "block", marginBottom: 4 }}>
                   Booking Confirmed ({orderResult.id})
                 </strong>
                 Thank you, {orderResult.customerName}! Our Dadri showroom ({store.phone}) has logged your booking for{" "}

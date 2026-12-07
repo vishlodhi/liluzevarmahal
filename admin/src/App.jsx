@@ -15,7 +15,12 @@ import {
   Trash2
 } from "lucide-react";
 
-const API_BASE = import.meta.env.VITE_API_URL || "";
+const IS_LOCAL =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
+const API_BASE =
+  import.meta.env.VITE_API_URL || (IS_LOCAL ? "" : "https://liluzevarmahal.onrender.com");
 const LOCAL_DIRECT_API = "http://127.0.0.1:5000";
 const formatINR = (num) => `₹${Number(num || 0).toLocaleString("en-IN")}`;
 

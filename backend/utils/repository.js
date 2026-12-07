@@ -17,6 +17,16 @@ import { Store } from "../models/Store.js";
 
 const DEFAULT_IG_POSTS = [
   {
+    id: "ig-dfyqemmp6ns",
+    caption: "Lilu Zevar Mahal (@liluzevarmahal) • 100% BIS Hallmark Gold & Pure Silver Jewellery • Dadri",
+    mediaType: "IMAGE",
+    imageType: "necklace",
+    mediaUrl: "",
+    permalink: "https://www.instagram.com/p/DfYqemMP6Ns/",
+    tag: "FEATURED POST",
+    timestamp: new Date().toISOString()
+  },
+  {
     id: "ig-1",
     caption: "100% BIS 916 Hallmark Bridal Sets • Flat ₹1,000 Less on Today's Gold Rate + Free Gift on Festive Booking! Call 84332 11577 (Dadri).",
     mediaType: "VIDEO",
