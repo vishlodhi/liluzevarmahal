@@ -15,7 +15,24 @@ import {
 } from "lucide-react";
 
 const API_BASE = import.meta.env.VITE_API_URL || "";
+const LOCAL_DIRECT_API = "http://127.0.0.1:5000";
 const formatINR = (num) => `₹${Number(num || 0).toLocaleString("en-IN")}`;
+
+async function smartFetch(path, options = {}) {
+  try {
+    const res = await fetch(`${API_BASE}${path}`, options);
+    const contentType = res.headers.get("content-type") || "";
+    if (!API_BASE && res.status >= 500 && !contentType.includes("application/json")) {
+      return await fetch(`${LOCAL_DIRECT_API}${path}`, options);
+    }
+    return res;
+  } catch (err) {
+    if (!API_BASE && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
+      return await fetch(`${LOCAL_DIRECT_API}${path}`, options);
+    }
+    throw err;
+  }
+}
 
 const EMPTY_PRODUCT = {
   name: "",
@@ -56,7 +73,7 @@ export default function App() {
   }
 
   async function apiFetch(path, options = {}) {
-    const res = await fetch(`${API_BASE}${path}`, {
+    const res = await smartFetch(path, {
       ...options,
       headers: {
         "Content-Type": "application/json",
@@ -104,7 +121,7 @@ export default function App() {
     e.preventDefault();
     setLoginError("");
     try {
-      const res = await fetch(`${API_BASE}/api/auth/login`, {
+      const res = await smartFetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ passcode })
@@ -116,8 +133,8 @@ export default function App() {
       }
       localStorage.setItem("lzm_admin_token", data.token);
       setToken(data.token);
-    } catch {
-      setLoginError("Could not reach backend API on port 5000.");
+    } catch (err) {
+      setLoginError(`Could not reach backend API (${err.message}). Make sure backend is running on port 5000.`);
     }
   }
 
