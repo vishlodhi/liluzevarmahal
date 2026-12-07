@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Production builds
+dist/
+**/dist/
+
+# Environment variables & local secrets
+.env
+**/.env
+!.env.example
+!**/.env.example
+
+# Local fallback runtime database
+backend/data/store.json
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
